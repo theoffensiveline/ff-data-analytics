@@ -537,6 +537,47 @@ schedule_comparison_to_json <- function(matchup_data, team_photos) {
   return(json_data)
 }
 
+#' Build Roster Retention JSON
+#'
+#' Compares team rosters between two points in the season via
+#' \code{compare_rosters()}, optionally joins team photos, and returns the
+#' result as pretty-printed JSON.
+#'
+#' @param all_players player-level data from \code{get_all_matchups_data()}
+#' @param from baseline point to compare from: \code{"draft"} or a positive
+#'   integer week number (default \code{1L})
+#' @param to target point to compare to: a positive integer week number,
+#'   \code{"playoffs"}, or \code{NULL} (defaults to \code{max(all_players$week)})
+#' @param draft_picks optional data frame of draft picks (required when
+#'   \code{from = "draft"})
+#' @param sleeper_players optional data frame with \code{player_id} and
+#'   \code{full_name} for drafted player fallback lookup
+#' @param team_photos optional team photo data from \code{get_team_photos()}
+#'
+#' @return a JSON string
+#' @export
+roster_retention_to_json <- function(all_players,
+                                     from = 1L,
+                                     to = NULL,
+                                     draft_picks = NULL,
+                                     sleeper_players = NULL,
+                                     team_photos = NULL) {
+  retention_data <- compare_rosters(
+    all_players     = all_players,
+    from            = from,
+    to              = to,
+    draft_picks     = draft_picks,
+    sleeper_players = sleeper_players
+  )
+
+  if (!is.null(team_photos)) {
+    retention_data <- retention_data %>%
+      dplyr::left_join(team_photos, by = "team_name")
+  }
+
+  jsonlite::toJSON(retention_data, pretty = TRUE)
+}
+
 #' Generate Output File Path for Newsletter JSON
 #'
 #' Constructs the path to the JSON output file inside the sibling

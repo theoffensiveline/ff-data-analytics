@@ -256,6 +256,18 @@ draft_w_totals <-
     team_name
   )
 
+# roster retention (draft -> playoffs)
+roster_retention_json <- roster_retention_to_json(
+  all_players     = all_players,
+  from            = "draft",
+  to              = "playoffs",
+  draft_picks     = draft_picks,
+  sleeper_players = sleeper_players_data,
+  team_photos     = team_photos
+)
+
+clipr::write_clip(roster_retention_json)
+
 # trade evaluation
 all_trades <- all_transactions %>%
   filter(type == 'trade' & status == 'complete') %>%
